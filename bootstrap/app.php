@@ -5,6 +5,8 @@ use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,5 +22,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            $loginRoute = match (true) {
+                $request->is('admin/login') => 'admin.login',
+                $request->is('login') => 'login',
+                default => null,
+            };
+
+            if ($loginRoute === null) {
+                return null;
+            }
+
+            return redirect()->route($loginRoute)
+                ->withInput($request->except(['_token', 'password', 'password_confirm']))
+                ->with('error', 'Your session expired before the form was sent. Please try again.');
+        });
     })->create();

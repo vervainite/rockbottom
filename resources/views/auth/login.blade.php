@@ -16,6 +16,10 @@
       <h1>Sign in to <em>RockBottom.</em></h1>
       <p class="auth-panel__lede">Your bag, your orders, and all the strange little things you left here are waiting.</p>
 
+      @if (session('error'))
+        <div class="rb-alert rb-alert--error" role="alert"><span>{{ session('error') }}</span></div>
+      @endif
+
       @if ($error)
         <div class="rb-alert rb-alert--error" role="alert"><span>{{ $error }}</span></div>
       @endif

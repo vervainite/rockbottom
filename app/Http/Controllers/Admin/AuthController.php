@@ -24,7 +24,7 @@ class AuthController extends Controller
             'title' => 'Admin sign in — RockBottom',
             'bodyClass' => 'admin-login-page',
             'error' => null,
-            'email' => '',
+            'email' => (string) old('email', ''),
         ]);
     }
 

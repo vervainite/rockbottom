@@ -24,7 +24,7 @@ class AuthController extends Controller
         return view('auth.login', [
             'next' => rb_safe_next((string) $request->query('next', '')),
             'error' => null,
-            'email' => '',
+            'email' => (string) old('email', ''),
             'title' => 'Sign in — RockBottom',
             'description' => 'Sign in to your RockBottom account to view your bag, orders, and little treasures.',
             'bodyClass' => 'auth-page',
