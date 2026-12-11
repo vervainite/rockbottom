@@ -2802,6 +2802,113 @@ body.has-fallback-product .modal-product__body h2 {
   cursor: pointer;
 }
 
+/* Avatar crop editor */
+.crop-dialog {
+  width: min(420px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 20px 16px 22px 17px / 17px 22px 16px 20px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  box-shadow: var(--hard-shadow);
+}
+.crop-dialog::backdrop {
+  background: rgba(24, 18, 27, .55);
+  backdrop-filter: blur(3px);
+}
+.crop-dialog__panel {
+  display: grid;
+  gap: .95rem;
+  padding: 1.15rem 1.15rem 1.05rem;
+}
+.crop-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.crop-dialog__head .eyebrow { margin: 0 0 .15rem; }
+.crop-dialog__head h2 {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+.crop-dialog__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.crop-dialog__close:hover { background: var(--lavender); }
+.crop-dialog__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.crop-stage { display: grid; justify-items: center; gap: .65rem; }
+.crop-viewport {
+  position: relative;
+  width: min(260px, 62vw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lavender);
+  cursor: grab;
+  touch-action: none;
+  box-shadow: inset 0 0 0 3px var(--paper-warm);
+}
+.crop-viewport:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.crop-viewport.is-dragging { cursor: grabbing; }
+.crop-viewport img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  display: block;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.crop-hint {
+  max-width: 260px;
+  margin: 0;
+  color: var(--muted);
+  font-size: .68rem;
+  text-align: center;
+}
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: min(260px, 62vw);
+  color: var(--plum);
+  font-family: var(--marker-font);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.crop-zoom input { flex: 1; accent-color: var(--plum); }
+.crop-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .55rem;
+}
+
 /* Settings drawer (sandwich) */
 .settings-dock .offcanvas-body { gap: 0; }
 .dock-user {

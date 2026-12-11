@@ -538,26 +538,229 @@
         if (sideAvatarInitials) sideAvatarInitials.hidden = has;
       }
 
+      var pendingAvatarFile = null;
+      var pendingAvatarPreview = originalAvatar;
+
+      function scrollAfterPick() {
+        if (!avatarInput || avatarInput.dataset.pickSource !== 'dock') return;
+        var studio = document.getElementById('card-studio');
+        if (studio && studio.scrollIntoView) {
+          studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        delete avatarInput.dataset.pickSource;
+      }
+
+      var cropDialog = document.querySelector('[data-avatar-crop]');
+      var cropViewport = cropDialog ? cropDialog.querySelector('[data-crop-viewport]') : null;
+      var cropImage = cropDialog ? cropDialog.querySelector('[data-crop-image]') : null;
+      var cropZoom = cropDialog ? cropDialog.querySelector('[data-crop-zoom]') : null;
+      var cropApply = cropDialog ? cropDialog.querySelector('[data-crop-apply]') : null;
+      var canCrop = !!(cropDialog && cropViewport && cropImage && cropZoom && cropApply
+        && window.DataTransfer && typeof cropDialog.showModal === 'function'
+        && HTMLCanvasElement.prototype.toBlob);
+      var cropState = { base: 1, scale: 1, tx: 0, ty: 0 };
+      var cropDrag = null;
+
+      function cropClamp() {
+        var size = cropViewport.clientWidth;
+        var minX = size - cropImage.naturalWidth * cropState.scale;
+        var minY = size - cropImage.naturalHeight * cropState.scale;
+        cropState.tx = Math.min(0, Math.max(Math.min(0, minX), cropState.tx));
+        cropState.ty = Math.min(0, Math.max(Math.min(0, minY), cropState.ty));
+      }
+
+      function cropPaint() {
+        cropImage.style.transform = 'translate(' + cropState.tx + 'px,' + cropState.ty + 'px) scale(' + cropState.scale + ')';
+      }
+
+      function cropFit() {
+        var size = cropViewport.clientWidth;
+        var nw = cropImage.naturalWidth;
+        var nh = cropImage.naturalHeight;
+        if (!size || !nw || !nh) return;
+        cropState.base = Math.max(size / nw, size / nh);
+        cropState.scale = cropState.base;
+        cropState.tx = (size - nw * cropState.base) / 2;
+        cropState.ty = (size - nh * cropState.base) / 2;
+        cropZoom.value = '1';
+        cropPaint();
+      }
+
+      function cropOpen(file) {
+        if (avatarInput) avatarInput.value = '';
+        readPreview(file, function (src) {
+          cropImage.removeAttribute('src');
+          cropImage.onload = function () {
+            if (!cropDialog.open) cropDialog.showModal();
+            cropFit();
+            cropApply.focus();
+          };
+          cropImage.src = src;
+        });
+      }
+
+      function cropTeardown() {
+        if (cropDialog.open) cropDialog.close();
+        cropImage.removeAttribute('src');
+      }
+
+      function avatarSelectionRestore() {
+        if (pendingAvatarFile) {
+          var list = new DataTransfer();
+          list.items.add(pendingAvatarFile);
+          avatarInput.files = list.files;
+        } else {
+          avatarInput.value = '';
+        }
+        showAvatar(pendingAvatarPreview);
+      }
+
+      function cropCancel() {
+        cropTeardown();
+        avatarSelectionRestore();
+      }
+
+      function avatarCommit(file, src) {
+        pendingAvatarFile = file;
+        pendingAvatarPreview = src;
+        if (avatarRemove) avatarRemove.checked = false;
+        showAvatar(src);
+        scrollAfterPick();
+      }
+
+      function cropApplyNow() {
+        var size = cropViewport.clientWidth;
+        var sw = size / cropState.scale;
+        var sx = -cropState.tx / cropState.scale;
+        var sy = -cropState.ty / cropState.scale;
+        var out = Math.max(200, Math.min(900, Math.round(sw)));
+        var canvas = document.createElement('canvas');
+        canvas.width = out;
+        canvas.height = out;
+        var ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(cropImage, sx, sy, sw, sw, 0, 0, out, out);
+
+        var finish = function (blob) {
+          if (!blob) return;
+          var ext = blob.type === 'image/png' ? 'png' : 'webp';
+          var file = new File([blob], 'avatar-' + Date.now() + '.' + ext, { type: blob.type });
+          var list = new DataTransfer();
+          list.items.add(file);
+          avatarInput.files = list.files;
+          readPreview(file, function (src) {
+            avatarCommit(file, src);
+            cropTeardown();
+          });
+        };
+
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            finish(blob);
+          } else {
+            canvas.toBlob(finish, 'image/png');
+          }
+        }, 'image/webp', 0.9);
+      }
+
+      if (canCrop) {
+        cropZoom.addEventListener('input', function () {
+          if (!cropImage.naturalWidth) return;
+          var size = cropViewport.clientWidth;
+          var next = cropState.base * (parseFloat(cropZoom.value) || 1);
+          var cx = (size / 2 - cropState.tx) / cropState.scale;
+          var cy = (size / 2 - cropState.ty) / cropState.scale;
+          cropState.scale = next;
+          cropState.tx = size / 2 - cx * next;
+          cropState.ty = size / 2 - cy * next;
+          cropClamp();
+          cropPaint();
+        });
+
+        cropViewport.addEventListener('pointerdown', function (event) {
+          if (!cropImage.naturalWidth) return;
+          cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, tx: cropState.tx, ty: cropState.ty };
+          cropViewport.setPointerCapture(event.pointerId);
+          cropViewport.classList.add('is-dragging');
+        });
+        cropViewport.addEventListener('pointermove', function (event) {
+          if (!cropDrag || event.pointerId !== cropDrag.id) return;
+          cropState.tx = cropDrag.tx + (event.clientX - cropDrag.x);
+          cropState.ty = cropDrag.ty + (event.clientY - cropDrag.y);
+          cropClamp();
+          cropPaint();
+        });
+        var endCropDrag = function (event) {
+          if (!cropDrag || (event && event.pointerId !== cropDrag.id)) return;
+          cropDrag = null;
+          cropViewport.classList.remove('is-dragging');
+        };
+        cropViewport.addEventListener('pointerup', endCropDrag);
+        cropViewport.addEventListener('pointercancel', endCropDrag);
+
+        cropViewport.addEventListener('keydown', function (event) {
+          if (!cropImage.naturalWidth) return;
+          var step = event.shiftKey ? 24 : 8;
+          var handled = true;
+          if (event.key === 'ArrowLeft') {
+            cropState.tx += step;
+          } else if (event.key === 'ArrowRight') {
+            cropState.tx -= step;
+          } else if (event.key === 'ArrowUp') {
+            cropState.ty += step;
+          } else if (event.key === 'ArrowDown') {
+            cropState.ty -= step;
+          } else {
+            var zoom = parseFloat(cropZoom.value) || 1;
+            if (event.key === '+' || event.key === '=') {
+              cropZoom.value = String(Math.min(3, zoom + 0.1));
+            } else if (event.key === '-') {
+              cropZoom.value = String(Math.max(1, zoom - 0.1));
+            } else {
+              handled = false;
+            }
+            if (handled) cropZoom.dispatchEvent(new Event('input'));
+          }
+          if (!handled) return;
+          event.preventDefault();
+          cropClamp();
+          cropPaint();
+        });
+
+        cropDialog.querySelectorAll('[data-crop-cancel]').forEach(function (button) {
+          button.addEventListener('click', cropCancel);
+        });
+        cropDialog.addEventListener('cancel', function (event) {
+          event.preventDefault();
+          cropCancel();
+        });
+        cropDialog.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            cropCancel();
+          }
+        });
+        cropApply.addEventListener('click', cropApplyNow);
+      }
+
       if (avatarInput) {
         avatarInput.addEventListener('change', function () {
           var file = avatarInput.files && avatarInput.files[0];
           if (!file) {
-            showAvatar(avatarRemove && avatarRemove.checked ? '' : originalAvatar);
+            showAvatar(avatarRemove && avatarRemove.checked ? '' : pendingAvatarPreview);
             return;
           }
           if (!acceptsSize(avatarInput)) {
-            showAvatar(avatarRemove && avatarRemove.checked ? '' : originalAvatar);
+            showAvatar(avatarRemove && avatarRemove.checked ? '' : pendingAvatarPreview);
             return;
           }
-          readPreview(file, showAvatar);
-          if (avatarRemove) avatarRemove.checked = false;
-          if (avatarInput.dataset.pickSource === 'dock') {
-            var studio = document.getElementById('card-studio');
-            if (studio && studio.scrollIntoView) {
-              studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            delete avatarInput.dataset.pickSource;
+          if (canCrop) {
+            cropOpen(file);
+            return;
           }
+          readPreview(file, function (src) {
+            avatarCommit(file, src);
+          });
         });
       }
       document.querySelectorAll('[data-avatar-picker]').forEach(function (picker) {
@@ -577,8 +780,11 @@
         avatarRemove.addEventListener('change', function () {
           if (avatarRemove.checked) {
             if (avatarInput) avatarInput.value = '';
+            pendingAvatarFile = null;
+            pendingAvatarPreview = '';
             showAvatar('');
           } else if (avatarInput && !avatarInput.files.length) {
+            pendingAvatarPreview = originalAvatar;
             showAvatar(originalAvatar);
           }
         });

@@ -181,6 +181,34 @@
 
             <button class="btn btn-plum" type="submit">Save card</button>
           </form>
+
+          <dialog class="crop-dialog" data-avatar-crop aria-labelledby="cropTitle">
+            <div class="crop-dialog__panel">
+              <div class="crop-dialog__head">
+                <div>
+                  <p class="eyebrow">Profile photo</p>
+                  <h2 id="cropTitle">Adjust your photo</h2>
+                </div>
+                <button class="crop-dialog__close" type="button" data-crop-cancel aria-label="Close photo editor">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+              <div class="crop-stage">
+                <div class="crop-viewport" data-crop-viewport tabindex="0" aria-label="Photo position. Drag or use the arrow keys to reposition it.">
+                  <img alt="" draggable="false" data-crop-image>
+                </div>
+                <p class="crop-hint">Drag the photo to reposition it, then zoom until it sits right.</p>
+                <label class="crop-zoom">
+                  <span>Zoom</span>
+                  <input type="range" min="1" max="3" step="0.01" value="1" data-crop-zoom>
+                </label>
+              </div>
+              <div class="crop-dialog__actions">
+                <button class="btn btn-outline btn-sm" type="button" data-crop-cancel>Cancel</button>
+                <button class="btn btn-plum btn-sm" type="button" data-crop-apply>Use photo</button>
+              </div>
+            </div>
+          </dialog>
         </div>
       </section>
 
