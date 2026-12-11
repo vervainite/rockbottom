@@ -2405,6 +2405,30 @@ body.has-fallback-product .modal-product__body h2 {
   flex: none;
 }
 .collector-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.collector-avatar--edit {
+  position: relative;
+  overflow: visible;
+  cursor: pointer;
+}
+.collector-avatar--edit img { border-radius: 50%; }
+.collector-avatar--edit:focus-visible { outline: 2px solid var(--card-ink); outline-offset: 3px; }
+.collector-avatar--edit:hover .collector-avatar__pencil,
+.collector-avatar--edit:focus-visible .collector-avatar__pencil { transform: scale(1.14); }
+.collector-avatar__pencil {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--card-bg);
+  background: var(--card-ink);
+  color: var(--card-bg);
+  transition: transform .15s var(--ease);
+}
+.collector-avatar__pencil svg { width: 12px; height: 12px; }
 .collector-rank {
   margin-bottom: .3rem;
   padding: .24rem .55rem;

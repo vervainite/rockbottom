@@ -462,6 +462,8 @@
       var avatarImage = document.querySelector('[data-card-avatar]');
       var avatarThumbImage = document.querySelector('[data-avatar-thumb-img]');
       var avatarThumbInitials = document.querySelector('[data-avatar-thumb-initials]');
+      var sideAvatarImage = document.querySelector('[data-side-avatar-img]');
+      var sideAvatarInitials = document.querySelector('[data-side-avatar-initials]');
       var avatarInput = document.querySelector('[data-avatar-input]');
       var avatarRemove = document.querySelector('[data-avatar-remove]');
       var originalAvatar = avatarImage && avatarImage.getAttribute('src') ? avatarImage.getAttribute('src') : '';
@@ -524,6 +526,16 @@
           }
         }
         if (avatarThumbInitials) avatarThumbInitials.hidden = has;
+        if (sideAvatarImage) {
+          if (has) {
+            sideAvatarImage.src = src;
+            sideAvatarImage.hidden = false;
+          } else {
+            sideAvatarImage.hidden = true;
+            sideAvatarImage.removeAttribute('src');
+          }
+        }
+        if (sideAvatarInitials) sideAvatarInitials.hidden = has;
       }
 
       if (avatarInput) {
@@ -539,8 +551,28 @@
           }
           readPreview(file, showAvatar);
           if (avatarRemove) avatarRemove.checked = false;
+          if (avatarInput.dataset.pickSource === 'dock') {
+            var studio = document.getElementById('card-studio');
+            if (studio && studio.scrollIntoView) {
+              studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            delete avatarInput.dataset.pickSource;
+          }
         });
       }
+      document.querySelectorAll('[data-avatar-picker]').forEach(function (picker) {
+        if (!avatarInput) return;
+        picker.addEventListener('click', function () {
+          avatarInput.dataset.pickSource = 'dock';
+        });
+        picker.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            avatarInput.dataset.pickSource = 'dock';
+            avatarInput.click();
+          }
+        });
+      });
       if (avatarRemove) {
         avatarRemove.addEventListener('change', function () {
           if (avatarRemove.checked) {

@@ -39,10 +39,12 @@
                 </div>
                 <div class="collector-body">
                   <div class="collector-top">
-                    <div class="collector-avatar" data-card-avatar-wrap>
+                    <label class="collector-avatar collector-avatar--edit" for="avatar" data-card-avatar-wrap data-avatar-picker tabindex="0" title="Change profile photo">
                       <img{!! $avatarUrl ? ' src="' . e($avatarUrl) . '"' : '' !!} alt="" width="120" height="120" data-card-avatar{!! $avatarUrl ? '' : ' hidden' !!}>
                       <span data-card-initials{!! $avatarUrl ? ' hidden' : '' !!}>{{ rb_initials((string) $profile->name) }}</span>
-                    </div>
+                      <span class="collector-avatar__pencil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1L18.8 8.4a2.3 2.3 0 0 0-3.2-3.2L5 15.8 4 20z"/><path d="M13.8 6.4l3.8 3.8"/></svg></span>
+                      <span class="sr-only">Change profile photo</span>
+                    </label>
                     <span class="collector-rank">{{ $rank }}</span>
                   </div>
                   <h2 class="collector-name" data-card-name>{{ $profile->name }}</h2>
