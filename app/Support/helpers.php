@@ -92,6 +92,20 @@ function rb_date(mixed $value, string $format = 'M j, Y'): string
     }
 }
 
+function rb_is_owner_admin(?object $user = null): bool
+{
+    $user ??= auth()->user();
+    if ($user === null || !$user->isAdmin()) {
+        return false;
+    }
+
+    $ownerId = (int) Config::get('rockbottom.owner_user_id', 0);
+    $ownerEmail = mb_strtolower((string) Config::get('rockbottom.owner_email', ''));
+
+    return ($ownerId > 0 && (int) $user->id === $ownerId)
+        || ($ownerEmail !== '' && mb_strtolower((string) $user->email) === $ownerEmail);
+}
+
 function rb_initials(string $name): string
 {
     $parts = preg_split('/\s+/', trim($name)) ?: [];

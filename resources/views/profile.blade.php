@@ -17,10 +17,15 @@
           <h1>Hello, <em>{{ $profile->name }}.</em></h1>
           <p>Member since {{ $joined }} · {{ $ordersCount }} order{{ $ordersCount === 1 ? '' : 's' }} · {{ money($spent) }} in treasures</p>
         </div>
-        <button class="dock-open" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav">
-          <span class="dock-open__lines" aria-hidden="true"><i></i><i></i><i></i></span>
-          Settings &amp; more
-        </button>
+        <div class="account-head__actions">
+          @if (rb_is_owner_admin($profile))
+            <a class="btn btn-plum btn-sm" href="{{ route('admin.dashboard') }}">Admin panel ↗</a>
+          @endif
+          <button class="dock-open" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav">
+            <span class="dock-open__lines" aria-hidden="true"><i></i><i></i><i></i></span>
+            Settings &amp; more
+          </button>
+        </div>
       </header>
 
       <section class="collector-stage" aria-labelledby="cardStudioTitle">

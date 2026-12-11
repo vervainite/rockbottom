@@ -29,7 +29,7 @@
     <a class="{{ $accountActive === 'profile' ? 'is-active' : '' }}" href="{{ route('profile') }}">Profile <span>01</span></a>
     <a class="{{ $accountActive === 'orders' ? 'is-active' : '' }}" href="{{ route('orders.index') }}">Orders <span>02</span></a>
     <a class="{{ $accountActive === 'cart' ? 'is-active' : '' }}" href="{{ route('cart') }}">Bag <span>{{ $accountBag }}</span></a>
-    @if ($accountUser->isAdmin())
+    @if (rb_is_owner_admin($accountUser))
       <a href="{{ route('admin.dashboard') }}">Admin <span>↗</span></a>
     @endif
   </nav>

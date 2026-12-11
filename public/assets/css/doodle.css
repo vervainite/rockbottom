@@ -1867,6 +1867,7 @@ body.has-fallback-product .modal-product__body h2 {
   flex-wrap: wrap;
 }
 .account-head--split > div { min-width: 0; }
+.account-head__actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 #settings,
 #card-studio,
 #details { scroll-margin-top: 130px; }

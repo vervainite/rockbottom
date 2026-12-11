@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Only this admin account gets the storefront shortcut into the control room.
+    'owner_user_id' => 1,
+    'owner_email' => 'vervainite@gmail.com',
+
     'max_active_products' => 10,
     'max_qty' => 10,
     'shipping_fee' => 80.00,
