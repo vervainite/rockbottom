@@ -73,17 +73,19 @@
   <div class="offcanvas-body">
     @if ($currentUser)
       <div class="dock-user">
-        <span class="dock-user__avatar">
-          @if ($navAvatar)
-            <img src="{{ $navAvatar }}" alt="" width="48" height="48">
-          @else
-            {{ rb_initials((string) $currentUser->name) }}
-          @endif
-        </span>
-        <span class="dock-user__meta">
-          <span>Signed in</span>
-          <strong>{{ $currentUser->name }}</strong>
-        </span>
+        <a class="dock-user__identity" href="{{ route('profile') }}" aria-label="Open your profile">
+          <span class="dock-user__avatar">
+            @if ($navAvatar)
+              <img src="{{ $navAvatar }}" alt="" width="48" height="48">
+            @else
+              {{ rb_initials((string) $currentUser->name) }}
+            @endif
+          </span>
+          <span class="dock-user__meta">
+            <span>Signed in</span>
+            <strong>{{ $currentUser->name }}</strong>
+          </span>
+        </a>
         <a class="dock-user__edit" href="{{ route('profile') }}">Edit</a>
       </div>
     @else
