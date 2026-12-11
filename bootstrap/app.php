@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             Route::get('/diag-temp', function () {
                 $out = [
-                    'marker' => 'diag-v1',
+                    'marker' => 'diag-v2',
                     'app_key' => config('app.key') ? 'set' : 'missing',
                     'app_env' => config('app.env'),
                     'app_debug' => config('app.debug'),
@@ -48,6 +48,32 @@ return Application::configure(basePath: dirname(__DIR__))
                 } catch (\Throwable $e) {
                     $out['session_write'] = get_class($e).': '.substr($e->getMessage(), 0, 200);
                 }
+                try {
+                    $store = app('session')->driver();
+                    $store->start();
+                    $store->put('diag', 'v');
+                    $store->save();
+                    $out['session_store'] = 'ok';
+                } catch (\Throwable $e) {
+                    $out['session_store'] = get_class($e).': '.substr($e->getMessage(), 0, 200);
+                }
+                try {
+                    $html = view('auth.login')->render();
+                    $out['login_view'] = 'ok ('.strlen($html).' bytes)';
+                } catch (\Throwable $e) {
+                    $out['login_view'] = get_class($e).': '.substr($e->getMessage(), 0, 300);
+                }
+                try {
+                    $route = app('router')->getRoutes()->match(\Illuminate\Http\Request::create('/login'));
+                    $ctrl = $route->getController();
+                    $resp = $ctrl->showLogin(\Illuminate\Http\Request::create('/login'));
+                    $out['login_controller'] = 'ok';
+                } catch (\Throwable $e) {
+                    $out['login_controller'] = get_class($e).': '.substr($e->getMessage(), 0, 300);
+                }
+                $out['logging'] = config('logging.default');
+                $logPath = storage_path('logs/laravel.log');
+                $out['log_file'] = file_exists($logPath) ? (string) @file_get_contents($logPath, false, null, max(0, (int) @filesize($logPath) - 6000)) : 'absent';
                 return response()->json($out);
             });
         },
