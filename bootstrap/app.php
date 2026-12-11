@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             Route::get('/diag-temp', function () {
                 $out = [
-                    'marker' => 'diag-v2',
+                    'marker' => 'diag-v3',
                     'app_key' => config('app.key') ? 'set' : 'missing',
                     'app_env' => config('app.env'),
                     'app_debug' => config('app.debug'),
@@ -74,6 +74,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 $out['logging'] = config('logging.default');
                 $logPath = storage_path('logs/laravel.log');
                 $out['log_file'] = file_exists($logPath) ? (string) @file_get_contents($logPath, false, null, max(0, (int) @filesize($logPath) - 6000)) : 'absent';
+                try {
+                    config(['app.debug' => true]);
+                    $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
+                    $sub = \Illuminate\Http\Request::create('/login', 'GET');
+                    $sub->headers->set('Accept', 'text/html');
+                    $response = $kernel->handle($sub);
+                    $out['sub_status'] = $response->getStatusCode();
+                    if ($response->getStatusCode() >= 500) {
+                        $html = (string) $response->getContent();
+                        $out['sub_text'] = substr(preg_replace('/\s+/', ' ', strip_tags($html)), 0, 1200);
+                    }
+                } catch (\Throwable $e) {
+                    $out['sub_status'] = get_class($e).': '.substr($e->getMessage(), 0, 500);
+                }
                 return response()->json($out);
             });
         },
