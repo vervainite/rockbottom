@@ -3163,6 +3163,14 @@ body.has-fallback-product .modal-product__body h2 {
 [data-theme="dark"] .admin-tabs a.is-active { background: var(--ink); color: #241a22; }
 [data-theme="dark"] .admin-panel,
 [data-theme="dark"] .admin-metric { background: #2d222b; border-color: rgba(236, 226, 212, .14); }
+[data-theme="dark"] .message-card { background: #2d222b; border-color: rgba(236, 226, 212, .14); color: #ede5d8; }
+[data-theme="dark"] .message-card.is-unread { background: #332730; border-left-color: var(--lime); }
+[data-theme="dark"] .message-card__head a,
+[data-theme="dark"] .message-card__head time { color: rgba(237, 229, 216, .6); }
+[data-theme="dark"] .message-card__body { color: #ede5d8; }
+[data-theme="dark"] .message-card__foot { border-top-color: rgba(236, 226, 212, .16); }
+[data-theme="dark"] .message-card__actions .text-link:not(:hover) { color: rgba(237, 229, 216, .8); }
+[data-theme="dark"] .message-card__actions .table-link:not(.table-link--danger):not(:hover) { color: rgba(237, 229, 216, .8); }
 [data-theme="dark"] .admin-panel--dark { background: #3a2b36; color: #ede5d8; border-color: rgba(236, 226, 212, .2); }
 [data-theme="dark"] .admin-panel--dark .admin-panel__head h2 { color: #ede5d8; }
 [data-theme="dark"] .admin-metric--dark { background: #3a2b36; color: #ede5d8; border-color: rgba(236, 226, 212, .2); }

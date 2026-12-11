@@ -1,59 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RockBottom
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A small collectible shop for odd little treasures. This is the Laravel 12 port of the original PHP app; the old code stays in `legacy/` for reference only and is not served.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12 on PHP 8.2+
+- Blade views, Eloquent models, session authentication
+- MySQL-compatible database (TiDB Cloud Serverless in production)
+- Plain CSS and JavaScript in `public/assets`, no build step
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Local setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Learning Laravel
+Fill in the `DB_*` values in `.env`. TiDB Cloud Serverless also needs `DB_SSL_CA` pointing at `database/certs/isrgrootx1.pem`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```sh
+php artisan serve
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The schema and demo data for the current database live in `database/rockbottom.sql`. The app reads the existing tables directly, so no migrations are required for normal use.
 
-## Laravel Sponsors
+## Admin access
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Create or update a staff account:
 
-### Premium Partners
+```sh
+php artisan rb:create-admin
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Use the prompt, or pass `--name`, `--email` and `--password` for a non-interactive run. Add `--update` to reset an existing account. The control room is at `/admin/login`.
 
-## Contributing
+## How the shop behaves
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Guests get a session cart; signing in merges it into the database cart.
+- Quantities are limited by stock and a per item cap, and the storefront can feature at most 10 active products.
+- Delivery is PHP 80 and free from PHP 1,500. The only payment method is cash on delivery.
+- Orders move Pending to Processing to Shipped to Delivered. Cancelling restocks every item and cancels the payment.
 
-## Code of Conduct
+## Deployment
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The `Dockerfile` builds `php:8.3-apache` with `public/` as the document root, GD with WebP, and the PHP extensions the app needs. `docker-entrypoint.sh` binds Apache to `$PORT` and caches config, routes and views at boot.
 
-## Security Vulnerabilities
+`render.yaml` describes the Render web service and its environment. Set `DB_PASSWORD` in the Render dashboard when the Blueprint asks for it; everything else is defined in the file.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Legacy code
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`legacy/` contains the original PHP, SQL and assets from the pre-Laravel version. It is excluded from the Docker image and only kept so the port can be compared against the source.
