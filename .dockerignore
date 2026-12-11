@@ -1,6 +1,13 @@
 .git
+.env
+.qoder
 .shots
 vibe_images
-.qoder
+legacy
 node_modules
+vendor
+tests
 *.md
+phpunit.xml
+.editorconfig
+*.log
