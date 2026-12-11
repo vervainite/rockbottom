@@ -20,12 +20,14 @@ class OrderService
 
     public function place(User $user, string $phone, string $address, ?string $notes): Order
     {
-        $map = $this->cart->map($user->id);
-        if ($map === []) {
-            throw new RuntimeException('Your bag is empty.');
-        }
-
-        return DB::transaction(function () use ($user, $map, $phone, $address, $notes) {
+        return DB::transaction(function () use ($user, $phone, $address, $notes) {
+            // Lock the cart row so a duplicate submit cannot read the same
+            // cart twice before either request clears it.
+            $cartId = Cart::where('user_id', $user->id)->lockForUpdate()->value('id');
+            $map = $this->cart->map($user->id);
+            if ($map === []) {
+                throw new RuntimeException('Your bag is empty.');
+            }
             $locked = Product::whereIn('id', array_keys($map))
                 ->where('active', 1)
                 ->lockForUpdate()
@@ -107,7 +109,6 @@ class OrderService
             if ($cartId !== null) {
                 CartItem::where('cart_id', $cartId)->delete();
             }
-
             $user->forceFill(['phone' => $phone, 'address' => $address])->save();
 
             session()->forget('cart');

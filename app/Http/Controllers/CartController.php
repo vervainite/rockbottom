@@ -46,12 +46,23 @@ class CartController extends Controller
     {
         $quantities = $request->input('quantity', []);
         if (is_array($quantities)) {
+            $before = $this->cart->map();
+            $error = null;
             foreach ($quantities as $pid => $qty) {
                 $pid = (int) $pid;
                 if ($pid < 1 || !is_scalar($qty)) {
                     continue;
                 }
-                $this->cart->setQty($pid, (int) $qty);
+                [$ok, $message] = $this->cart->setQty($pid, (int) $qty);
+                if (!$ok && $error === null) {
+                    $error = $message;
+                }
+            }
+            if ($error !== null) {
+                return redirect()->route('cart')->with('error', $error);
+            }
+            if ($this->cart->map() === $before) {
+                return redirect()->route('cart')->with('info', 'Your bag is unchanged.');
             }
             return redirect()->route('cart')->with('success', 'Your bag has been updated.');
         }

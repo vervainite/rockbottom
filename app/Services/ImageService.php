@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class ImageService
@@ -45,6 +46,7 @@ class ImageService
         if (is_file($path)) {
             @unlink($path);
         }
+        DB::table('media')->where('filename', $filename)->delete();
     }
 
     public function handleProfile(UploadedFile $file, int $userId, string $kind): string
@@ -86,6 +88,7 @@ class ImageService
         if (is_file($path)) {
             @unlink($path);
         }
+        DB::table('media')->where('filename', $filename)->delete();
     }
 
     /**
@@ -176,5 +179,19 @@ class ImageService
             throw new RuntimeException('The image could not be saved.');
         }
         @chmod($destination, 0644);
+
+        $bytes = file_get_contents($destination);
+        if ($bytes === false || $bytes === '') {
+            throw new RuntimeException('The image could not be saved.');
+        }
+        DB::table('media')->updateOrInsert(
+            ['filename' => $filename],
+            [
+                'mime' => 'image/webp',
+                'size' => strlen($bytes),
+                'data' => $bytes,
+                'created_at' => now(),
+            ]
+        );
     }
 }

@@ -71,8 +71,8 @@ class CreateAdmin extends Command
                 'name' => $name,
                 'email' => $email,
                 'password' => $password,
-                'role' => 'admin',
             ]);
+            $user->forceFill(['role' => 'admin'])->save();
             $this->info("Created administrator {$email} (user #{$user->id}).");
         }
 

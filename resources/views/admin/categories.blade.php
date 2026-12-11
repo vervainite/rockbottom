@@ -14,6 +14,10 @@
   <a class="btn btn-outline-plum" href="{{ route('admin.products') }}">All products <span aria-hidden="true">↗</span></a>
 </div>
 
+@if ($errors->has('description'))
+  <div class="rb-alert rb-alert--error" role="alert"><span>{{ $errors->first('description') }}</span></div>
+@endif
+
 <div class="admin-split">
   <section class="admin-panel">
     <div class="admin-panel__head">
@@ -28,7 +32,7 @@
       </label>
       <label class="field">
         <span>Description <em>optional</em></span>
-        <textarea name="description" rows="3" maxlength="500" placeholder="A short line for this shelf.">{{ old('description') }}</textarea>
+        <textarea name="description" rows="3" maxlength="255" placeholder="A short line for this shelf.">{{ old('description') }}</textarea>
       </label>
       <button class="btn btn-plum" type="submit">Add category</button>
     </form>
@@ -55,7 +59,7 @@
                 </label>
                 <label class="field field--flush">
                   <span class="sr-only">Category description</span>
-                  <input type="text" name="description" maxlength="500" value="{{ $category->description ?? '' }}" placeholder="Add a description…">
+                  <input type="text" name="description" maxlength="255" value="{{ $category->description ?? '' }}" placeholder="Add a description…">
                 </label>
               </div>
               <div class="category-row__meta">

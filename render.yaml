@@ -31,7 +31,7 @@ services:
       - key: DB_SSL_CA
         value: /var/www/html/database/certs/isrgrootx1.pem
       - key: SESSION_DRIVER
-        value: file
+        value: database
       - key: SESSION_SECURE_COOKIE
         value: "true"
       - key: CACHE_STORE

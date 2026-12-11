@@ -158,6 +158,28 @@ CREATE TABLE contact_messages (
   KEY idx_contact_status_created (status, created_at)
 ) ENGINE=InnoDB;
 
+-- Uploaded images are mirrored here so they survive redeploys on hosts with
+-- an ephemeral filesystem (e.g. Render). Served by /media/{filename}.
+CREATE TABLE media (
+  filename VARCHAR(120) NOT NULL PRIMARY KEY,
+  mime VARCHAR(60) NOT NULL,
+  size INT UNSIGNED NOT NULL,
+  data LONGBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Database-backed sessions so sign-ins survive container restarts.
+CREATE TABLE sessions (
+  id VARCHAR(255) NOT NULL PRIMARY KEY,
+  user_id BIGINT UNSIGNED NULL,
+  ip_address VARCHAR(45) NULL,
+  user_agent TEXT NULL,
+  payload MEDIUMTEXT NOT NULL,
+  last_activity INT NOT NULL,
+  KEY idx_sessions_user (user_id),
+  KEY idx_sessions_last_activity (last_activity)
+) ENGINE=InnoDB;
+
 INSERT INTO categories (id, name, slug, description) VALUES
   (1, 'Figures', 'figures', 'Character collectibles from the world below.'),
   (2, 'Blind Boxes', 'blind-boxes', 'A surprise in every sealed box.'),

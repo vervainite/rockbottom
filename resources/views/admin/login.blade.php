@@ -29,6 +29,10 @@
     <h1>ADMIN <em>SIGN IN.</em></h1>
     <p class="auth-panel__lede">Manage the collection, orders, and the people who collect them.</p>
 
+    @if (session('error'))
+      <div class="rb-alert rb-alert--error" role="alert"><span>{{ session('error') }}</span></div>
+    @endif
+
     @if ($error)
       <div class="rb-alert rb-alert--error" role="alert"><span>{{ $error }}</span></div>
     @endif

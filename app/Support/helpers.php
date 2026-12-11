@@ -28,6 +28,9 @@ function rb_asset(string $path): string
 function rb_product_image_url(?string $image): string
 {
     $name = basename((string) $image);
+    if (preg_match('/^[a-z0-9-]+-[a-f0-9]{8}\.webp$/', $name)) {
+        return route('media.show', ['file' => $name]);
+    }
     if ($name === '' || !is_file(public_path('assets/images/products/' . $name))) {
         $name = 'mystery-box.png';
     }
@@ -39,10 +42,11 @@ function rb_profile_image_url(?string $file): ?string
     if (!is_string($file) || !preg_match('/^u\d+-(?:avatar|cover)-[a-f0-9]{8}\.webp$/', $file)) {
         return null;
     }
-    if (!is_file(public_path('assets/images/profiles/' . $file))) {
+    if (!is_file(public_path('assets/images/profiles/' . $file))
+        && !\Illuminate\Support\Facades\DB::table('media')->where('filename', $file)->exists()) {
         return null;
     }
-    return rb_asset('assets/images/profiles/' . rawurlencode($file));
+    return route('media.show', ['file' => $file]);
 }
 
 function rb_avatar_url(?object $account): ?string

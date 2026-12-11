@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -50,7 +51,7 @@ class CategoryController extends Controller
 
     public function update(Request $request, Category $category)
     {
-        $data = $this->validateCategory($request);
+        $data = $this->validateCategory($request, (int) $category->id);
 
         $category->update([
             'name' => $data['name'],
@@ -77,7 +78,7 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories')->with('success', '“' . $name . '” was removed.');
     }
 
-    private function validateCategory(Request $request): array
+    private function validateCategory(Request $request, ?int $ignoreId = null): array
     {
         $data = [
             'name' => trim((string) $request->input('name', '')),
@@ -85,11 +86,13 @@ class CategoryController extends Controller
         ];
 
         Validator::make($data, [
-            'name' => ['required', 'min:2', 'max:80'],
-            'description' => ['nullable', 'max:500'],
+            'name' => ['required', 'min:2', 'max:80', Rule::unique('categories', 'name')->ignore($ignoreId)],
+            'description' => ['nullable', 'max:255'],
         ], [
             'name.required' => 'Give the category a name.',
             'name.min' => 'Category names need at least two characters.',
+            'name.unique' => 'A category with that name already exists.',
+            'description.max' => 'Keep the description under 255 characters.',
         ])->validate();
 
         return $data;

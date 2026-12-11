@@ -119,7 +119,10 @@ class CartService
         $current = (int) ($map[$productId] ?? 0);
         $target = min($product->stock, $max, $current + $qty);
         if ($target <= $current) {
-            return [false, 'You already have the last available ' . $product->name . '.'];
+            if ($current >= $max) {
+                return [false, 'You can have up to ' . $max . ' of ' . $product->name . ' in one order.'];
+            }
+            return [false, 'Only ' . $product->stock . ' of ' . $product->name . ' ' . ($product->stock === 1 ? 'is' : 'are') . ' left in stock.'];
         }
         $this->write($productId, $target);
         return [true, $product->name . ' was added to your bag.'];

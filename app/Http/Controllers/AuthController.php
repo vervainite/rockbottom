@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
@@ -38,19 +39,15 @@ class AuthController extends Controller
         $next = rb_safe_next((string) $request->input('next', ''));
         $error = '';
 
-        $now = time();
-        $attempts = array_values(array_filter(
-            (array) $request->session()->get('login_attempts', []),
-            static fn ($ts): bool => is_int($ts) && $ts > $now - 600
-        ));
+        $throttle = 'login:' . sha1($email . '|' . (string) $request->ip());
 
-        if (count($attempts) >= 8) {
+        if (RateLimiter::tooManyAttempts($throttle, 8)) {
             $error = 'Too many attempts. Please wait a few minutes and try again.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190 || $password === '') {
             $error = 'Enter your email and password.';
         } elseif (Auth::attempt(['email' => $email, 'password' => $password])) {
+            RateLimiter::clear($throttle);
             $request->session()->regenerate();
-            $request->session()->forget('login_attempts');
             $this->cart->mergeGuestCart((int) Auth::id());
 
             $user = Auth::user();
@@ -61,8 +58,7 @@ class AuthController extends Controller
             }
             return redirect($next ?? route('profile'));
         } else {
-            $attempts[] = $now;
-            $request->session()->put('login_attempts', array_slice($attempts, -8));
+            RateLimiter::hit($throttle, 600);
             usleep(180000);
             $error = 'That email and password combination was not recognized.';
         }
