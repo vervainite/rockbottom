@@ -355,6 +355,33 @@ input[type="file"]::file-selector-button {
 .field-hint { font-size: .76rem; color: var(--muted); margin: 0; }
 .field-error { font-size: .76rem; color: var(--danger); margin: 0; font-weight: 600; }
 
+.password-field { position: relative; }
+.password-field input { padding-right: 3.1rem; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: .35rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .18s var(--ease), background .18s var(--ease);
+}
+.password-toggle:hover { color: var(--ink); background: rgba(60, 40, 50, .07); }
+.password-toggle:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+.password-toggle svg { width: 1.2rem; height: 1.2rem; }
+.password-toggle__eye-off { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle__eye { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle__eye-off { display: block; }
+
 .form-field input:disabled,
 .form-field textarea:disabled { opacity: .55; cursor: not-allowed; }
 

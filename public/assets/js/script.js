@@ -102,6 +102,19 @@
       window.addEventListener('popstate', update);
     })();
 
+    /* ---- Password visibility toggles ----------------------------------- */
+    document.addEventListener('click', function (event) {
+      var toggle = event.target.closest('[data-password-toggle]');
+      if (!toggle) return;
+      var field = toggle.closest('.password-field');
+      var input = field ? field.querySelector('input') : null;
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+      toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
     /* ---- Flash alerts -------------------------------------------------- */
     document.addEventListener('click', function (event) {
       var dismiss = event.target.closest('[data-dismiss-alert]');
