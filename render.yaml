@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: rockbottom
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: RB_DB_HOST
+        value: gateway01.ap-northeast-1.prod.aws.tidbcloud.com
+      - key: RB_DB_PORT
+        value: "4000"
+      - key: RB_DB_NAME
+        value: rockbottom
+      - key: RB_DB_USER
+        value: 2vs3jkynvJTP9km.rockbottom
+      - key: RB_DB_PASS
+        sync: false
+      - key: RB_DB_SSL_CA
+        value: /var/www/html/database/certs/isrgrootx1.pem

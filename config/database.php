@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Local XAMPP defaults. Override with environment variables when needed:
- * RB_DB_HOST, RB_DB_PORT, RB_DB_NAME, RB_DB_USER, RB_DB_PASS
+ * RB_DB_HOST, RB_DB_PORT, RB_DB_NAME, RB_DB_USER, RB_DB_PASS,
+ * RB_DB_SSL_CA (path to a CA bundle), RB_DB_SSL_VERIFY (0 to skip cert verification)
  */
 $dbHost = getenv('RB_DB_HOST') ?: '127.0.0.1';
 $dbPort = getenv('RB_DB_PORT') ?: '3306';
@@ -13,18 +14,25 @@ $dbPass = getenv('RB_DB_PASS');
 if ($dbPass === false) {
     $dbPass = '';
 }
+$dbSslCa = getenv('RB_DB_SSL_CA') ?: '';
+
+$dbOptions = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES   => false,
+    PDO::ATTR_STRINGIFY_FETCHES  => false,
+];
+if ($dbSslCa !== '') {
+    $dbOptions[PDO::MYSQL_ATTR_SSL_CA] = $dbSslCa;
+    $dbOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = getenv('RB_DB_SSL_VERIFY') !== '0';
+}
 
 try {
     $pdo = new PDO(
         "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4",
         $dbUser,
         $dbPass,
-        [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-            PDO::ATTR_STRINGIFY_FETCHES  => false,
-        ]
+        $dbOptions
     );
     $pdo->exec("SET time_zone = '+08:00'");
 } catch (PDOException $e) {
