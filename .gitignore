@@ -1,13 +1,31 @@
-# Local QA screenshots and reference art (not part of the app)
-.shots/
-vibe_images/
-
-# Personal profile uploads (runtime data)
-assets/images/profiles/
-
-# Logs and OS/editor cruft
 *.log
 .DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
 Thumbs.db
-.vscode/
-.idea/
+
+# Local QA screenshots and reference art (not part of the app)
+/.shots/
+/vibe_images/
+
+# Runtime profile uploads
+/public/assets/images/profiles/
